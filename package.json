@@ -1,0 +1,21 @@
+{
+  "name": "smart-scrum-poker-jira-forge-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Jira Cloud Forge app that opens the Smart Scrum Poker session creation page from the backlog view",
+  "main": "index.js",
+  "license": "MIT",
+  "scripts": {
+    "lint": "eslint src/**/*"
+  },
+  "dependencies": {
+    "@forge/bridge": "^7.5.1",
+    "@forge/react": "^12.6.2",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.2.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.56.0",
+    "eslint-plugin-react-hooks": "^4.6.0"
+  }
+}

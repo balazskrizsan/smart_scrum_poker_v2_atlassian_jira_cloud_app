@@ -1,0 +1,41 @@
+modules:
+  # Menu item in the actions (...) menu of every sprint card on the backlog view.
+  # Provides sprint.id / sprint.state / board.id / project.key in the extension context.
+  jira:sprintAction:
+    - key: scrum-poker-sprint-action
+      resource: main
+      render: native
+      resolver:
+        function: configResolver
+      title: Estimate in Scrum Poker
+      tooltip: Open the Scrum Poker session creation page for this sprint
+      viewportSize: small
+  # Menu item in the more actions (...) menu of the backlog view (backlog section,
+  # no sprint context - used for tickets sitting in the backlog itself).
+  jira:backlogAction:
+    - key: scrum-poker-backlog-action
+      resource: main
+      render: native
+      resolver:
+        function: configResolver
+      title: Estimate in Scrum Poker
+      tooltip: Open the Scrum Poker session creation page for this backlog
+      viewportSize: small
+  # Backend resolver function. In the current manifest schema functions are declared
+  # as a module inside `modules` (the old top-level `functions` key is invalid).
+  function:
+    - key: configResolver
+      handler: index.handler
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/03b74b0e-accc-406b-83c9-cdacb404cb89
+permissions:
+  scopes: []
+
+# v1 intentionally needs no Jira REST scopes: it only reads the extension context
+# (project/board/sprint ids) and opens an external URL. Scopes (read/write) will be
+# added when the app starts fetching ticket data and writing back story points.
