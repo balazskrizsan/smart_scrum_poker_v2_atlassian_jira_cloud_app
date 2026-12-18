@@ -54,23 +54,40 @@ card (or of the backlog section) and click **Estimate in Scrum Poker**.
 
 ## Environments and the poker base url
 
-The redirect target is environment-specific. The resolver reads the `POKER_FRONTEND_BASE_URL`
-Forge environment variable and falls back to `https://smartscrumpoker.com` when unset.
+The redirect target is environment-specific, driven by the `POKER_FRONTEND_BASE_URL`
+Forge environment variable, which is configured per Forge environment. Mapping:
+
+| Target    | Forge environment | Poker base url                              |
+| --------- | ----------------- | ------------------------------------------- |
+| local ssp | `development`     | `https://localhost.balazskrizsan.com:3010`  |
+| UAT       | `staging`         | `https://smartscrumpoker.balazskrizsan.com` |
+| prod      | `production`      | `https://smartscrumpoker.com`               |
+
+npm scripts wrap the variable setup and the deploy into one step:
 
 ```bash
-# production app -> prod frontend (this is also the fallback, optional to set)
-forge variables set -e production  POKER_FRONTEND_BASE_URL https://smartscrumpoker.com
+npm run release:local   # vars + deploy to development (targets local ssp)
+npm run release:uat     # vars + deploy to staging     (targets UAT)
+npm run release:prod    # vars + deploy to production  (targets prod)
+```
 
-# development app -> uat frontend
-forge variables set -e development POKER_FRONTEND_BASE_URL https://smartscrumpoker.balazskrizsan.com
+The individual steps are also available: `vars:local` / `deploy:local` (and the
+`uat` / `prod` pairs). Variables persist per environment, so re-setting them on
+every release is just a safety net keeping the two consistent.
+
+Install the environment you want to test onto your site:
+
+```bash
+forge install -e development   # or: staging / production
 ```
 
 Notes:
 
-- `forge deploy` without flags deploys to the `development` environment.
-  Use `forge deploy -e production` / `forge install -e production` for the prod lifecycle.
-- After changing a variable no redeploy is needed for resolvers, but a fresh modal open
-  is required (it is read on every open).
+- A site carries one environment of the app at a time - installing a different
+  environment replaces the previous installation on that site.
+- The variable is read on every modal open. If it is missing in the active
+  environment, the modal shows a warning and falls back to the production URL,
+  which makes a misconfigured environment visible during testing.
 
 ## Development loop
 

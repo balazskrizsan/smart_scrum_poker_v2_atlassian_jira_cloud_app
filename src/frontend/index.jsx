@@ -31,17 +31,27 @@ const buildPokerCreateUrl = (baseUrl, params) => {
 const App = () => {
     const context = useProductContext();
     const [baseUrl, setBaseUrl] = useState(null);
-    const [configFallback, setConfigFallback] = useState(false);
+    const [configNotice, setConfigNotice] = useState(null);
     const [autoOpenAttempted, setAutoOpenAttempted] = useState(false);
 
     useEffect(() => {
         const loadConfig = async () => {
             try {
                 const config = await invoke('getPokerConfig');
-                setBaseUrl(config && config.pokerBaseUrl ? config.pokerBaseUrl : DEFAULT_POKER_BASE_URL);
+                if (config && config.pokerBaseUrl) {
+                    setBaseUrl(config.pokerBaseUrl);
+                    if (config.source === 'default') {
+                        setConfigNotice(
+                            'POKER_FRONTEND_BASE_URL is not set in this Forge environment, targeting the production URL. Run the matching npm run vars:* script before deploying.'
+                        );
+                    }
+                } else {
+                    setBaseUrl(DEFAULT_POKER_BASE_URL);
+                    setConfigNotice('Could not load the app configuration, falling back to the production poker URL.');
+                }
             } catch (error) {
                 console.error('getPokerConfig invoke failed, using default base url', error);
-                setConfigFallback(true);
+                setConfigNotice('Could not load the app configuration, falling back to the production poker URL.');
                 setBaseUrl(DEFAULT_POKER_BASE_URL);
             }
         };
@@ -102,9 +112,9 @@ const App = () => {
                 A new tab opens automatically. If it did not, or you closed it, use the button below. You need to be
                 logged in to Scrum Poker with your Atlassian account to load the ticket titles.
             </Text>
-            {configFallback && (
+            {configNotice && (
                 <SectionMessage appearance="warning">
-                    <Text>Could not load the app configuration, falling back to the production poker URL.</Text>
+                    <Text>{configNotice}</Text>
                 </SectionMessage>
             )}
             <Button appearance="primary" onClick={() => router.open(pokerUrl)}>
