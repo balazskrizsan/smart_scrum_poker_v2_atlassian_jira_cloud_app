@@ -10,12 +10,22 @@ Clicking it opens a small modal that automatically redirects (new tab) to the po
 creation page of the Smart Scrum Poker frontend:
 
 ```
-{pokerBaseUrl}/poker/create?source=jira-backlog&cloudId=...&siteUrl=...&projectId=...&projectKey=...&boardId=...&sprintId=...&sprintState=...
+{pokerBaseUrl}/poker/create?cloudId=...&boardId=...&sprintId=...
 ```
 
-The query params carry everything the poker frontend needs later to fetch the sprint/backlog
-ticket titles through the board service (after the user logs in with their Atlassian account
-via the identity service). `sprintId` / `sprintState` are only present for the sprint action.
+The plugin deliberately passes only the **minimal context identifiers**: `cloudId`
+(which Jira site), `boardId` and - for sprint actions - `sprintId`. A missing `sprintId`
+means the vote targets the backlog. With these three ids the dedicated backend service
+can reach every ticket of the section through the Jira API
+(`/rest/software/1.0/sprint/{sprintId}/issue` or `/rest/software/1.0/board/{boardId}/backlog`),
+so nothing else is needed in the URL.
+
+Per company policy only that one backend service may access ticket data: this plugin
+makes **no Jira API calls at all** (the manifest has no scopes, so there is no user
+consent prompt inside Jira), and the poker frontend never talks to Jira directly - it
+just forwards the ids to its backend. Resolving the section to issue keys happens
+server-side at vote start, so the list always reflects the current sprint/backlog
+state (the service applies the max 20 item cap there).
 
 ## Project layout
 
@@ -109,7 +119,7 @@ automatically, no reinstall needed.
 
 ## Roadmap
 
-- [ ] v2: poker frontend reads the query params and fetches sprint/backlog ticket titles
-      through the board service using the user's Atlassian OAuth session (identity service login)
+- [ ] v2: poker frontend forwards cloudId/boardId/sprintId to the backend; the dedicated service resolves the section tickets and fetches their titles
+      using the user's Atlassian OAuth session (identity service login)
 - [ ] v3: write the voted story points back to the Jira issues
       (needs `write:issue:jira` / `write:jira-software` scopes + re-approval on upgrade)

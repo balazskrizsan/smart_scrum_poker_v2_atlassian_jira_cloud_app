@@ -36,6 +36,5 @@ app:
 permissions:
   scopes: []
 
-# v1 intentionally needs no Jira REST scopes: it only reads the extension context
-# (project/board/sprint ids) and opens an external URL. Scopes (read/write) will be
-# added when the app starts fetching ticket data and writing back story points.
+# v1 needs no Jira REST scopes: it only passes cloudId/boardId/sprintId in the URL.
+# All Jira API access lives in the dedicated backend service (company data policy).

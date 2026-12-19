@@ -68,14 +68,9 @@ const App = () => {
 
     const pokerUrl = ready
         ? buildPokerCreateUrl(baseUrl, {
-              source: 'jira-backlog',
               cloudId: context.cloudId,
-              siteUrl: context.siteUrl,
-              projectId: project.id,
-              projectKey: project.key,
               boardId: board.id,
               sprintId: sprint.id,
-              sprintState: sprint.state,
           })
         : null;
 
