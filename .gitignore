@@ -45,3 +45,7 @@ testem.log
 # System Files
 .DS_Store
 Thumbs.db
+
+# Local release scripts containing Atlassian API tokens - never commit
+/local.cmd
+/uat.cmd

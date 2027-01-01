@@ -15,7 +15,12 @@
     "deploy:prod": "forge deploy -e production",
     "release:local": "npm run vars:local && npm run deploy:local",
     "release:uat": "npm run vars:uat && npm run deploy:uat",
-    "release:prod": "npm run vars:prod && npm run deploy:prod"
+    "release:prod": "npm run vars:prod && npm run deploy:prod",
+    "app:use:local": "node scripts/forge-app.js use local",
+    "app:use:uat": "node scripts/forge-app.js use uat",
+    "app:capture:local": "node scripts/forge-app.js capture local",
+    "app:capture:uat": "node scripts/forge-app.js capture uat",
+    "app:current": "node scripts/forge-app.js current"
   },
   "dependencies": {
     "@forge/bridge": "^7.5.1",

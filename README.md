@@ -62,6 +62,60 @@ forge install
 After install, open the backlog page of a scrum project, open the `...` menu of a sprint
 card (or of the backlog section) and click **Estimate in Scrum Poker**.
 
+## Two independent accounts: dev + UAT
+
+The UAT Jira instance (`jiratest-ssp-uat-manuallogin.atlassian.net`) lives under a
+separate Atlassian account (`jiratestssp+uat@gmail.com`), and the two accounts are
+kept **fully independent**: no invites, no shared users. This means the app is
+registered **twice** - once in each account's developer console - producing two
+unrelated Forge apps with different app ids, both built from this codebase.
+
+The active app identity is the `app.id` line in `manifest.yml`. The known ids are
+stored in `forge-apps.json` (no secrets - commit it), and `scripts/forge-app.js`
+rewrites the manifest when switching aliases:
+
+| Alias   | Account                     | App id                        |
+| ------- | --------------------------- | ----------------------------- |
+| `local` | personal dev account        | registered during dev setup   |
+| `uat`   | `jiratestssp+uat@gmail.com` | captured after UAT `register` |
+
+Day-to-day releasing is wrapped by two self-contained scripts (both **gitignored**
+because they hold API tokens):
+
+```bat
+local.cmd   # releases the dev app (development env -> local ssp)
+uat.cmd     # releases the UAT app (staging env -> UAT poker frontend)
+```
+
+Each script:
+
+- authenticates the CLI non-interactively via the `FORGE_EMAIL` /
+  `FORGE_API_TOKEN` environment variables baked into the file (after clearing any
+  stored interactive session, so the two accounts can never bleed into each other)
+- switches `manifest.yml` to the matching app id (`scripts/forge-app.js use <alias>`)
+- sets the env variables and deploys (`npm run release:local` / `release:uat`)
+- `uat.cmd` additionally ensures the app is installed on
+  `jiratest-ssp-uat-manuallogin.atlassian.net` (a re-install error is harmless;
+  deployments update automatically)
+
+**One-time setup of the cmd files:** paste each account's API token into the
+matching file. Tokens are per account - create them while logged in as that
+account at https://id.atlassian.com/manage-profile/security/api-tokens.
+
+**One-time UAT registration:** the first `uat.cmd` run detects that no UAT app id
+exists yet and runs `forge register ssp_button_plugin_uat --accept-terms` -
+non-interactive: fixed app name as positional argument, terms pre-accepted, and
+the `SSP-UAT-TEST` developer space already exists under the UAT account. The
+generated id is then stored under the `uat` alias via `npm run app:capture:uat`.
+Every later run is fully automatic.
+
+Important:
+
+- Environments and variables are **per app**: `staging` of the UAT app is separate
+  from the dev app's. The `vars:*` scripts run before every deploy inside the
+  `release:*` scripts, so whichever app is active gets the right value.
+- `npm run app:current` shows which app id the manifest currently points at.
+
 ## Environments and the poker base url
 
 The redirect target is environment-specific, driven by the `POKER_FRONTEND_BASE_URL`
